@@ -1,0 +1,70 @@
+/*
+  TREINOS
+  -------
+  Para adicionar um treino novo, copie um bloco { ... } inteiro abaixo e ajuste.
+  (Ou só cole o treino no chat do Claude e peça pra ele adicionar.)
+
+  Campos de cada item:
+    ex:      id do exercício (ver js/exercises.js)
+    sets:    número de séries
+    reps:    texto das repetições ("12–15", "10 cada perna"...)
+    time:    duração em segundos (ativa o timer)
+    weight:  true = mostra campo de peso (kg)
+
+  Campos de cada bloco:
+    rounds:  número de voltas (circuito) — vale como "séries" para todos os itens
+    restLabel: texto do descanso (só informativo)
+
+  Temas de cor: lime, pink, blue, orange, violet
+*/
+window.WORKOUTS = [
+  {
+    id: 'full-body-a',
+    tag: 'A',
+    name: 'Full Body A',
+    theme: 'lime',
+    duration: '41–45 min',
+    level: 'Intermediário',
+    equipment: 'Halteres até 10 kg · Kettlebell até 8 kg',
+    blocks: [
+      {
+        name: 'Aquecimento e mobilidade',
+        duration: '4 min',
+        items: [
+          { ex: 'polichinelo', time: 120 },
+          { ex: 'mobilidade-quadril-toracica', time: 60 },
+          { ex: 'circunducao-ombros', time: 60 },
+        ],
+      },
+      {
+        name: 'Treino principal',
+        duration: '30 min',
+        rest: 45,
+        restLabel: 'Descanso 45–60 s entre séries',
+        note: 'Alternar rosca direta e elevação lateral para economizar tempo.',
+        items: [
+          { ex: 'goblet-squat', sets: 3, reps: '12–15', weight: true },
+          { ex: 'supino-chao', sets: 3, reps: '12', weight: true },
+          { ex: 'remada-unilateral', sets: 3, reps: '12 cada lado', weight: true },
+          { ex: 'terra-romeno', sets: 3, reps: '12–15', weight: true },
+          { ex: 'desenvolvimento-ombros', sets: 3, reps: '10–12', weight: true },
+          { ex: 'afundo-reverso', sets: 2, reps: '10 cada perna', weight: true },
+          { ex: 'rosca-direta', sets: 2, reps: '12–15', weight: true, tip: 'Alternar com elevação lateral' },
+          { ex: 'elevacao-lateral', sets: 2, reps: '12–15', weight: true, tip: 'Alternar com rosca direta' },
+        ],
+      },
+      {
+        name: 'Abdominal',
+        duration: '7 min',
+        rounds: 2,
+        rest: 30,
+        restLabel: '2 voltas · descanso 30 s entre exercícios',
+        items: [
+          { ex: 'abdominal-bicicleta', reps: '20 (10 por lado)' },
+          { ex: 'abdominal-infra', reps: '15' },
+          { ex: 'prancha', time: 40 },
+        ],
+      },
+    ],
+  },
+];
