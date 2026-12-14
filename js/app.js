@@ -200,7 +200,7 @@
 
     app.innerHTML = `
       <header class="top home-top">
-        <span class="brand">${Dots('TREIN.ACA')}</span>
+        <span class="brand">${Dots('trein.ACA')}</span>
         <a class="icon-btn" href="#/progresso" aria-label="Evolução">${ic('chart')}</a>
       </header>
       <section class="stats">

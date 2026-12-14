@@ -1,7 +1,7 @@
 /* Offline: busca na rede primeiro (pega atualizações), cai no cache sem internet */
-const CACHE = 'treino-v7';
+const CACHE = 'treino-v8';
 const SHELL = ['./', './index.html', './css/style.css', './js/dots.js', './js/figure.js', './js/exercises.js',
-  './js/workouts.js', './js/app.js', './manifest.webmanifest', './icons/icon.svg', './icons/icon-180.png', './icons/icon-512.png'];
+  './js/workouts.js', './js/app.js', './manifest.webmanifest', './icons/icon.svg', './icons/icon-180.png', './icons/icon-192.png', './icons/icon-512.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).catch(() => {}));
