@@ -98,12 +98,24 @@
     const dur = (ex.dur || 1.1) * 1000;
     const nSeg = ex.cycle ? frames.length - 1 : frames.length;
 
+    // enquadramento: caixa que contém o movimento inteiro (todas as poses)
+    const box = [Infinity, Infinity, -Infinity, -Infinity];
+    const grow = (p, r) => { box[0] = Math.min(box[0], p[0] - r); box[1] = Math.min(box[1], p[1] - r); box[2] = Math.max(box[2], p[0] + r); box[3] = Math.max(box[3], p[1] + r); };
+    for (let k = 0; k < frames.length; k++) for (let u = 0; u <= 1; u += 0.125) {
+      const q = solve(lerp(frames[k], frames[(k + 1) % frames.length], u), ex);
+      for (const sg of q.segs) { grow(sg[1], sg[3] + 1); grow(sg[2], sg[4] + 1); }
+      grow(q.head, 8); grow(q.h1, 7); grow(q.h2, 7);
+    }
+    if ((ex.props || []).includes('bench')) { grow([119, 122], 3); grow([150, 142], 2); }
+    grow([box[0], GROUND + 4], 0); grow([box[2], GROUND + 4], 0);
+    const bw = box[2] - box[0], bh = box[3] - box[1], bcx = (box[0] + box[2]) / 2, bcy = (box[1] + box[3]) / 2;
+
     function resize() {
       const w = cv.clientWidth, h = cv.clientHeight, dpr = Math.min(3, window.devicePixelRatio || 1);
       if (!w || !h) return false;
       if (w * dpr !== W || h * dpr !== H) {
         W = cv.width = Math.round(w * dpr); H = cv.height = Math.round(h * dpr);
-        small = Math.min(w, h) < 120; P = small ? 4.6 : 3.6;
+        small = Math.min(w, h) < 120; P = small ? 3.4 : 2.6;
         cols = Math.floor(78 / P); rows = Math.floor(140 / P);
         grid = new Uint8Array((2 * cols + 1) * (rows - minM + 1));
       }
@@ -167,8 +179,9 @@
         }
 
         // desenho
-        const sc = Math.min(W, H) / (small ? 112 : 132);
-        const ox = W / 2 - CX * sc, oy = H / 2 - 88 * sc;
+        const fit = small ? 0.9 : 0.86;
+        const sc = Math.min(W * fit / bw, H * fit / bh, Math.min(W, H) / (small ? 70 : 105));
+        const ox = W / 2 - bcx * sc, oy = H / 2 - bcy * sc;
         ctx.setTransform(1, 0, 0, 1, 0, 0);
         ctx.clearRect(0, 0, W, H);
         ctx.setTransform(sc, 0, 0, sc, ox, oy);
@@ -176,7 +189,7 @@
         // chão
         ctx.fillStyle = 'rgba(255,255,255,.07)';
         ctx.beginPath();
-        for (let n = -cols; n <= cols; n += 2) dot(CX + n * P, GROUND + P * 1.2, r * 0.7);
+        for (let n = -cols; n <= cols; n += 2) { const x = CX + n * P; if (x > box[0] && x < box[2]) dot(x, GROUND + P * 1.2, r * 0.7); }
         ctx.fill();
         const styles = [null, small ? 'rgba(255,255,255,.2)' : 'rgba(255,255,255,.12)', `rgba(${lime},.42)`, small ? 'rgba(255,255,255,.55)' : 'rgba(255,255,255,.34)', `rgb(${lime})`, 'rgba(255,255,255,.92)'];
         for (let st = 1; st <= 5; st++) {
