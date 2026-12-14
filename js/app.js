@@ -200,7 +200,7 @@
 
     app.innerHTML = `
       <header class="top">
-        <span class="brand">${Dots(String(now.getDate()).padStart(2, '0'))}</span>
+        <span class="brand">${Dots(String(now.getDate()).padStart(2, '0') + '.' + String(now.getMonth() + 1).padStart(2, '0'))}</span>
         <h1>Treino</h1>
         <a class="icon-btn" href="#/progresso" aria-label="Evolução">${ic('chart')}</a>
       </header>
@@ -480,6 +480,24 @@
   /* ---------- ações ---------- */
   function finish(w) {
     const items = flatten(w);
+    const done = items.reduce((a, it) => a + itemDone(it), 0), total = items.reduce((a, it) => a + it.sets, 0);
+    if (done >= total) return saveSession(w);
+    closeSheet();
+    const el = document.createElement('div');
+    el.className = 'sheet-bg'; el.id = 'sheet';
+    el.innerHTML = `<div class="sheet">
+      <h3>Finalizar treino</h3>
+      <p>${done} de ${total} séries marcadas</p>
+      <button class="pill primary" data-act="fin-all"><span>Marcar tudo como feito</span><span class="arrow">${ic('check')}</span></button>
+      ${done ? `<button class="pill" data-act="fin-some"><span>Salvar só o que marquei</span><span class="arrow">${ic('flag')}</span></button>` : ''}
+      <button class="sheet-cancel" data-act="fin-cancel">Cancelar</button></div>`;
+    document.body.appendChild(el);
+    requestAnimationFrame(() => el.classList.add('open'));
+  }
+  function closeSheet() { $('#sheet')?.remove(); }
+  function saveSession(w) {
+    closeSheet();
+    const items = flatten(w);
     const map = new Map();
     for (const it of items) {
       const sets = (active.log[it.idx] || []).filter(s => s.done).map(s => ({ w: num(s.w), r: num(s.r) }));
@@ -487,9 +505,7 @@
       map.set(it.id, [...(map.get(it.id) || []), ...sets]);
     }
     const entries = [...map].map(([ex, sets]) => ({ ex, sets }));
-    if (!entries.length) { if (confirm('Nenhuma série concluída. Descartar este treino?')) discard(); return; }
-    const done = entries.reduce((a, e) => a + e.sets.length, 0), total = items.reduce((a, it) => a + it.sets, 0);
-    if (done < total && !confirm(`Finalizar com ${done} de ${total} séries feitas?`)) return;
+    if (!entries.length) return;
     sessions.push({
       id: Date.now().toString(36), workoutId: w.id,
       date: new Date(active.startedAt).toISOString(),
@@ -545,6 +561,14 @@
         break;
       }
       case 'finish': if (w && active) finish(w); break;
+      case 'fin-all': {
+        const items = flatten(w);
+        items.forEach(it => getLog(it).forEach((x, i) => { if (!x.done) markSet(it, i, items); }));
+        saveActive(); saveSession(w);
+        break;
+      }
+      case 'fin-some': saveSession(w); break;
+      case 'fin-cancel': closeSheet(); break;
       case 'discard': if (confirm('Descartar o treino em andamento? As séries marcadas serão perdidas.')) discard(); break;
       case 'prev': location.replace(`#/w/${w.id}/e/${cur.item.idx - 1}`); break;
       case 'next': location.replace(`#/w/${w.id}/e/${cur.item.idx + 1}`); break;
@@ -619,6 +643,7 @@
 
   /* ---------- rotas ---------- */
   function route() {
+    closeSheet();
     const parts = (location.hash.slice(1) || '/').split('/').filter(Boolean);
     const w = parts[0] === 'w' && W(parts[1]);
     if (w && parts[2] === 'e') renderExercise(w, +parts[3]);

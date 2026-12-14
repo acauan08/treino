@@ -1,5 +1,5 @@
 /* Offline: busca na rede primeiro (pega atualizações), cai no cache sem internet */
-const CACHE = 'treino-v3';
+const CACHE = 'treino-v4';
 const SHELL = ['./', './index.html', './css/style.css', './js/dots.js', './js/figure.js', './js/exercises.js',
   './js/workouts.js', './js/app.js', './manifest.webmanifest', './icons/icon.svg', './icons/icon-180.png', './icons/icon-512.png'];
 
