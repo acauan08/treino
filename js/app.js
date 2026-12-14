@@ -231,10 +231,15 @@
         const last = historyFor(it.id).at(-1);
         const lw = last && best(last.sets) ? ` · ${kg(best(last.sets))} kg` : '';
         const d = isActive ? itemDone(it) : 0;
-        return `<a class="row ${d >= it.sets ? 'complete' : ''}" href="#/w/${w.id}/e/${it.idx}">
-          <div class="thumb"><div class="thumb-fig" data-fig="${it.id}"></div></div>
-          <div class="row-main"><b>${esc(it.ex.name)}</b><span>${esc(presc(it))}${lw}</span></div>
-          <div class="row-prog">${isActive ? `${d}/${it.sets}` : ''}<span class="row-chev">${ic('chev')}</span></div></a>`;
+        const pct = Math.round(d / it.sets * 100);
+        return `<div class="row ${d >= it.sets ? 'complete' : ''}">
+          <a class="row-link" href="#/w/${w.id}/e/${it.idx}">
+            <div class="thumb"><div class="thumb-fig" data-fig="${it.id}"></div></div>
+            <div class="row-main"><b>${esc(it.ex.name)}</b><span>${esc(presc(it))}${lw}</span></div>
+          </a>
+          <button class="qchk" data-act="qchk" data-idx="${it.idx}" style="--p:${pct}%" aria-label="Marcar série">
+            ${d >= it.sets ? ic('check') : d ? `<span>${d}/${it.sets}</span>` : ic('check')}
+          </button></div>`;
       }).join('');
       return `<section class="block">
         <div class="block-h"><h2>${esc(b.name)}</h2><span>${esc(b.duration || '')}</span></div>
@@ -417,6 +422,15 @@
     }
     $('.timer')?.classList.toggle('running', !!t.endAt);
   }
+  function markSet(item, i, items) {
+    const s = getLog(item)[i], sg = suggest(item, i);
+    if (!item.timed) {
+      if (s.w === '' && wantsWeight(item)) s.w = sg.w;
+      if (s.r === '') s.r = sg.r;
+    }
+    s.done = true; s.at = Date.now();
+    afterSet(item, items);
+  }
   function completeNextSet(item, items) {
     const log = getLog(item);
     const i = log.findIndex(s => !s.done);
@@ -529,17 +543,17 @@
       case 'info': { const c = $('.cues'); c.hidden = !c.hidden; b.classList.toggle('on', !c.hidden); break; }
       case 'chk': {
         const i = +b.dataset.i, item = cur.item, s = getLog(item)[i];
-        if (s.done) { s.done = false; }
-        else {
-          const sg = suggest(item, i);
-          if (!item.timed) {
-            if (s.w === '' && wantsWeight(item)) s.w = sg.w;
-            if (s.r === '') s.r = sg.r;
-          }
-          s.done = true; s.at = Date.now();
-          afterSet(item, cur.items);
-        }
+        if (s.done) s.done = false; else markSet(item, i, cur.items);
         saveActive(); paintSets(); paintTimer(true);
+        break;
+      }
+      case 'qchk': {
+        if (!ensureActive(w)) return;
+        const items = flatten(w), item = items[+b.dataset.idx], log = getLog(item);
+        const i = log.findIndex(x => !x.done);
+        if (i < 0) log.forEach(x => { x.done = false; }); else markSet(item, i, items);
+        saveActive();
+        const y = window.scrollY; renderWorkout(w); window.scrollTo(0, y);
         break;
       }
       case 'ttoggle': {

@@ -132,9 +132,21 @@ button:disabled { opacity: .25; pointer-events: none; }
 .block-h span { color: var(--mut); font-size: 14px; }
 .rows { display: grid; gap: 8px; margin-top: 12px; }
 .row {
-  display: flex; align-items: center; gap: 14px; padding: 8px 12px 8px 8px; border-radius: 24px;
-  background: var(--card); border: 1px solid var(--line);
+  display: flex; align-items: center; gap: 8px; padding: 8px 8px 8px 8px; border-radius: 24px;
+  background: var(--card); border: 1px solid var(--line); transition: background .3s;
 }
+.row-link { flex: 1; min-width: 0; display: flex; align-items: center; gap: 14px; }
+.qchk {
+  width: 52px; height: 52px; border-radius: 50%; flex: none; display: grid; place-items: center; position: relative;
+  color: rgba(255, 255, 255, .55); font-size: 13px; font-weight: 400;
+  background: conic-gradient(var(--c1) var(--p), rgba(255, 255, 255, .14) 0);
+}
+.qchk::before { content: ''; position: absolute; inset: 2px; border-radius: 50%; background: #121212; }
+.qchk > * { position: relative; }
+.qchk span { color: var(--fg); }
+.qchk:active { transform: scale(.92); }
+.row.complete .qchk { background: var(--c1); color: #000; box-shadow: 0 0 18px -2px var(--c2); }
+.row.complete .qchk::before { display: none; }
 .row.complete { background: linear-gradient(90deg, color-mix(in oklab, var(--c2) 28%, #0f0f0f), #0f0f0f 75%); }
 .thumb {
   width: 62px; height: 62px; border-radius: 18px; flex: none; overflow: hidden; position: relative;
@@ -148,8 +160,6 @@ button:disabled { opacity: .25; pointer-events: none; }
 .row-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .row-main b { font-weight: 400; font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .row-main span { font-size: 13px; color: var(--mut); }
-.row-prog { display: flex; align-items: center; gap: 4px; font-size: 13px; color: var(--mut); }
-.row-chev .ic { width: 16px; height: 16px; opacity: .5; }
 .link-danger { display: block; margin: 26px auto 0; font-size: 13px; color: #ff7a7a; opacity: .75; }
 
 /* ---------- barra inferior ---------- */
