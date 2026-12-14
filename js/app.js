@@ -96,7 +96,7 @@
   }
   function itemDone(item) { const l = active?.log[item.idx]; return l ? l.filter(s => s.done).length : 0; }
 
-  const lastWeight = item => { const l = historyFor(item.id).at(-1); const b = l ? best(l.sets) : 0; return b ? kg(b) : ''; };
+  const lastWeight = item => { const l = historyFor(item.id).at(-1); const b = l ? best(l.sets) : 0; return b ? kg(b) : item.it.kg ? kg(item.it.kg) : ''; };
   const getW = item => (active.weights ||= {})[item.idx] ?? '';
   const effW = item => getW(item) || lastWeight(item);
   function setW(item, v) {

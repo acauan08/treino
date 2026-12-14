@@ -10,6 +10,7 @@
     reps:    texto das repetições ("12–15", "10 cada perna"...)
     time:    duração em segundos (ativa o timer)
     weight:  true = mostra campo de peso (kg)
+    kg:      peso inicial sugerido, usado até existir histórico
 
   Campos de cada bloco:
     rounds:  número de voltas (circuito) — vale como "séries" para todos os itens
@@ -43,14 +44,14 @@ window.WORKOUTS = [
         restLabel: 'Descanso 45–60 s entre séries',
         note: 'Alternar rosca direta e elevação lateral para economizar tempo.',
         items: [
-          { ex: 'goblet-squat', sets: 3, reps: '12–15', weight: true },
-          { ex: 'supino-chao', sets: 3, reps: '12', weight: true },
-          { ex: 'remada-unilateral', sets: 3, reps: '12 cada lado', weight: true },
-          { ex: 'terra-romeno', sets: 3, reps: '12–15', weight: true },
-          { ex: 'desenvolvimento-ombros', sets: 3, reps: '10–12', weight: true },
-          { ex: 'afundo-reverso', sets: 2, reps: '10 cada perna', weight: true },
-          { ex: 'rosca-direta', sets: 2, reps: '12–15', weight: true, tip: 'Alternar com elevação lateral' },
-          { ex: 'elevacao-lateral', sets: 2, reps: '12–15', weight: true, tip: 'Alternar com rosca direta' },
+          { ex: 'goblet-squat', kg: 8, sets: 3, reps: '12–15', weight: true },
+          { ex: 'supino-chao', kg: 8, sets: 3, reps: '12', weight: true },
+          { ex: 'remada-unilateral', kg: 10, sets: 3, reps: '12 cada lado', weight: true },
+          { ex: 'terra-romeno', kg: 10, sets: 3, reps: '12–15', weight: true },
+          { ex: 'desenvolvimento-ombros', kg: 6, sets: 3, reps: '10–12', weight: true },
+          { ex: 'afundo-reverso', kg: 6, sets: 2, reps: '10 cada perna', weight: true },
+          { ex: 'rosca-direta', kg: 6, sets: 2, reps: '12–15', weight: true, tip: 'Alternar com elevação lateral' },
+          { ex: 'elevacao-lateral', kg: 4, sets: 2, reps: '12–15', weight: true, tip: 'Alternar com rosca direta' },
         ],
       },
       {
