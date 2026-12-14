@@ -332,10 +332,11 @@ button:disabled { opacity: .25; pointer-events: none; }
 /* toast */
 .toast {
   position: fixed; left: 50%; top: calc(env(safe-area-inset-top) + 14px); z-index: 50;
-  transform: translate(-50%, -140%); transition: transform .35s cubic-bezier(.2, .9, .3, 1.2);
+  transform: translate(-50%, calc(-100% - env(safe-area-inset-top) - 40px)); opacity: 0; visibility: hidden;
+  transition: transform .35s cubic-bezier(.2, .9, .3, 1.2), opacity .2s, visibility 0s .35s;
   padding: 12px 20px; border-radius: 99px; background: #fff; color: #000; font-weight: 400; font-size: 15px;
   box-shadow: 0 10px 30px rgba(0, 0, 0, .5); white-space: nowrap;
 }
-.toast.show { transform: translate(-50%, 0); }
+.toast.show { transform: translate(-50%, 0); opacity: 1; visibility: visible; transition: transform .35s cubic-bezier(.2, .9, .3, 1.2), opacity .2s; }
 
 @media (prefers-reduced-motion: reduce) { .blob { animation: none; } }
