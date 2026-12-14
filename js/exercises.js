@@ -9,11 +9,14 @@
   view:  'side' (perfil, olhando p/ direita) ou 'front' (de frente)
   root:  'ankle' = pé fica fixo no chão (at = posição do tornozelo); senão 'at' é o quadril
   equip: 'db2' dois halteres · 'db1' um halter · 'kb' kettlebell
+  muscles: grupos que acendem — all, chest, abs, core, back, lowback, glute, hipflex,
+          quad, ham, calf, delt, arm, lat1, bi1
   dur:   segundos por movimento · cycle: animação contínua (sem ida e volta)
 */
 window.EXERCISES = {
   'polichinelo': {
     name: 'Polichinelos',
+    muscles: ['quad', 'calf', 'delt'],
     view: 'front', at: [80, 88], dur: 0.42,
     frames: [
       { ua1: -12, fa1: -8, ua2: 12, fa2: 8, th1: -4, sh1: -4, th2: 4, sh2: 4 },
@@ -23,6 +26,7 @@ window.EXERCISES = {
   },
   'mobilidade-quadril-toracica': {
     name: 'Mobilidade de quadril e torácica',
+    muscles: ['glute', 'abs'],
     view: 'front', at: [80, 89], dur: 1.5,
     pose: { ua1: -35, fa1: 40, ua2: 35, fa2: -40 },
     frames: [
@@ -33,12 +37,14 @@ window.EXERCISES = {
   },
   'circunducao-ombros': {
     name: 'Circundução de ombros',
+    muscles: ['delt'],
     root: 'ankle', at: [80, 138], dur: 0.55, cycle: true,
     frames: [0, 90, 180, 270, 360].map(a => ({ ua1: a, fa1: a, ua2: a + 10, fa2: a + 10 })),
     cues: ['Braços estendidos, círculos grandes e controlados', 'Metade do tempo para frente, metade para trás'],
   },
   'goblet-squat': {
     name: 'Goblet squat',
+    muscles: ['quad', 'glute'],
     root: 'ankle', at: [80, 138], equip: 'kb', dur: 1.1,
     frames: [
       { ua1: 12, fa1: 155, ua2: 12, fa2: 155 },
@@ -48,6 +54,7 @@ window.EXERCISES = {
   },
   'supino-chao': {
     name: 'Supino no chão com halteres',
+    muscles: ['chest', 'arm'],
     at: [96, 131], equip: 'db2', dur: 1.1,
     pose: { torso: -90, th1: 140, sh1: 25, th2: 132, sh2: 22 },
     frames: [
@@ -58,6 +65,7 @@ window.EXERCISES = {
   },
   'remada-unilateral': {
     name: 'Remada unilateral com halter',
+    muscles: ['back', 'lat1', 'bi1'],
     at: [82, 88], equip: 'db1', props: ['bench'], dur: 1.1,
     pose: { torso: 100, ua2: 20, fa2: 20, th1: 12, sh1: -4, th2: -14, sh2: -6 },
     frames: [
@@ -68,6 +76,7 @@ window.EXERCISES = {
   },
   'terra-romeno': {
     name: 'Levantamento terra romeno',
+    muscles: ['ham', 'glute', 'lowback'],
     root: 'ankle', at: [84, 138], equip: 'db2', dur: 1.3,
     frames: [
       {},
@@ -77,6 +86,7 @@ window.EXERCISES = {
   },
   'desenvolvimento-ombros': {
     name: 'Desenvolvimento de ombros',
+    muscles: ['delt', 'arm'],
     view: 'front', at: [80, 88], equip: 'db2', dur: 1.1,
     pose: { th1: -4, sh1: -4, th2: 4, sh2: 4 },
     frames: [
@@ -87,6 +97,7 @@ window.EXERCISES = {
   },
   'afundo-reverso': {
     name: 'Afundo reverso',
+    muscles: ['quad', 'glute'],
     root: 'ankle', at: [94, 138], equip: 'db2', dur: 1.2,
     frames: [
       {},
@@ -96,6 +107,7 @@ window.EXERCISES = {
   },
   'rosca-direta': {
     name: 'Rosca direta',
+    muscles: ['arm'],
     root: 'ankle', at: [80, 138], equip: 'db2', dur: 1,
     frames: [
       { ua1: 2, fa1: 4, ua2: 2, fa2: 4 },
@@ -105,6 +117,7 @@ window.EXERCISES = {
   },
   'elevacao-lateral': {
     name: 'Elevação lateral',
+    muscles: ['delt'],
     view: 'front', at: [80, 88], equip: 'db2', dur: 1.1,
     pose: { th1: -4, sh1: -4, th2: 4, sh2: 4 },
     frames: [
@@ -115,6 +128,7 @@ window.EXERCISES = {
   },
   'abdominal-bicicleta': {
     name: 'Abdominal bicicleta',
+    muscles: ['abs'],
     at: [96, 128], dur: 0.8,
     pose: { torso: -112, ua1: 163, fa1: -55, ua2: 155, fa2: -60 },
     frames: [
@@ -125,6 +139,7 @@ window.EXERCISES = {
   },
   'abdominal-infra': {
     name: 'Abdominal infra',
+    muscles: ['abs', 'hipflex'],
     at: [92, 130], dur: 1.2,
     pose: { torso: -90, ua1: 90, fa1: 90, ua2: 90, fa2: 90 },
     frames: [
@@ -135,6 +150,7 @@ window.EXERCISES = {
   },
   'prancha': {
     name: 'Prancha',
+    muscles: ['core'],
     at: [92, 124], dur: 2.2,
     pose: { torso: -100, ua1: 0, fa1: -90, ua2: 0, fa2: -90, th1: 77, sh1: 77, th2: 77, sh2: 77, foot: 2 },
     frames: [{}, { hip: [92, 122.5] }],

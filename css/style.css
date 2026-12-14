@@ -151,13 +151,11 @@ button:disabled { opacity: .25; pointer-events: none; }
 .row.complete { background: linear-gradient(90deg, color-mix(in oklab, var(--c2) 28%, #0f0f0f), #0f0f0f 75%); }
 .thumb {
   width: 62px; height: 62px; border-radius: 18px; flex: none; overflow: hidden; position: relative;
-  background: radial-gradient(70% 70% at 50% 60%, var(--deep), #070707);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .06), inset 0 -16px 26px -12px color-mix(in oklab, var(--c2) 70%, transparent);
+  background: #0a0a0a;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .07);
 }
 .thumb-fig { position: absolute; inset: 2px; }
-.thumb .fig { filter: drop-shadow(0 0 2px rgba(255, 255, 255, .5)); }
-.thumb .fig .limbs path, .thumb .fig .head { stroke-width: 7; }
-.thumb .fig .ground { display: none; }
+.thumb canvas { width: 100%; height: 100%; display: block; }
 .row-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .row-main b { font-weight: 400; font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .row-main span { font-size: 13px; color: var(--mut); }
@@ -190,22 +188,15 @@ button:disabled { opacity: .25; pointer-events: none; }
 /* ---------- exercício ---------- */
 .stage { height: min(46vh, 380px); min-height: 300px; display: flex; flex-direction: column; }
 .stage .blob {
-  inset: -8%;
-  background: radial-gradient(40% 44% at 50% 60%, #000 0%, var(--deep) 26%, var(--c2) 58%, var(--c1) 80%, transparent 100%);
-  opacity: .95;
-}
-.stage::after {
-  content: ''; position: absolute; inset: 0; z-index: 0; pointer-events: none;
-  background-image: radial-gradient(rgba(255, 255, 255, .07) .8px, transparent 1px); background-size: 9px 9px;
-  mask-image: radial-gradient(60% 55% at 50% 60%, #000 30%, transparent 70%);
-  -webkit-mask-image: radial-gradient(60% 55% at 50% 60%, #000 30%, transparent 70%);
+  inset: -10%;
+  background: radial-gradient(48% 50% at 50% 62%, transparent 0%, transparent 55%, color-mix(in oklab, var(--c2) 22%, transparent) 82%, transparent 100%);
 }
 .stage-head { padding: 20px 22px 0; }
 .stage-head h1 { font-weight: 400; font-size: 26px; letter-spacing: -.02em; line-height: 1.1; text-shadow: 0 1px 14px rgba(0, 0, 0, .45); }
 .stage-head p { color: rgba(255, 255, 255, .8); margin-top: 4px; font-size: 15px; }
 .stage-head .chip { margin-top: 10px; }
-.stage-fig { flex: 1; min-height: 0; display: grid; place-items: center; padding: 0 30px 8px; }
-.stage-fig .fig { width: 100%; height: 100%; max-height: 300px; filter: drop-shadow(0 0 5px rgba(255, 255, 255, .55)); }
+.stage-fig { flex: 1; min-height: 0; position: relative; margin: 0 16px 10px; }
+.stage-fig canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .cues {
   position: absolute !important; left: 12px; right: 12px; bottom: 12px; z-index: 2 !important; list-style: none;
   padding: 14px 16px; border-radius: 20px; background: rgba(0, 0, 0, .55);
@@ -214,20 +205,6 @@ button:disabled { opacity: .25; pointer-events: none; }
 }
 .cues[hidden] { display: none; }
 .cues li::before { content: '·'; color: var(--c1); margin-right: 8px; font-weight: 600; }
-
-/* figura */
-.fig { overflow: visible; }
-.fig .ground { stroke: rgba(255, 255, 255, .14); stroke-width: 1; stroke-dasharray: 1 3; stroke-linecap: round; }
-.fig .limbs path { fill: none; stroke: #fff; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
-.fig .limbs .torso { stroke-width: 6.5; }
-.fig .far { opacity: .38; }
-.fig .head { fill: #fff; }
-.fig .prop { fill: none; stroke: rgba(255, 255, 255, .35); stroke-width: 2; stroke-linecap: round; }
-.fig .prop rect { fill: rgba(255, 255, 255, .12); }
-.fig .equip .db { fill: var(--yel); }
-.fig .equip .db-bar { stroke: var(--yel); stroke-width: 5; stroke-linecap: round; fill: none; }
-.fig .equip .kb { fill: var(--yel); }
-.fig .equip .kb-handle { fill: none; stroke: var(--yel); stroke-width: 2.5; }
 
 /* timer */
 .timer {
