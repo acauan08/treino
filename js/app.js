@@ -232,8 +232,8 @@
     const isActive = active && active.workoutId === w.id;
     const blocks = w.blocks.map((b, bi) => {
       const rows = items.filter(it => it.bi === bi).map(it => {
-        const last = historyFor(it.id).at(-1);
-        const lw = last && best(last.sets) ? ` · ${kg(best(last.sets))} kg` : '';
+        const wv = wantsWeight(it) ? ((isActive && (getW(it) || (active.log[it.idx] || []).find(x => x.done && x.w)?.w)) || lastWeight(it)) : '';
+        const lw = wv ? `<i class="rw">${esc(wv)} kg</i>` : '';
         const d = isActive ? itemDone(it) : 0;
         const pct = Math.round(d / it.sets * 100);
         return `<div class="row ${d >= it.sets ? 'complete' : ''}">
@@ -247,8 +247,6 @@
       }).join('');
       return `<section class="block">
         <div class="block-h"><h2>${esc(b.name)}</h2><span>${esc(b.duration || '')}</span></div>
-        ${b.restLabel ? `<p class="note">${esc(b.restLabel)}</p>` : ''}
-        ${b.note ? `<p class="note">${esc(b.note)}</p>` : ''}
         <div class="rows">${rows}</div></section>`;
     }).join('');
 
@@ -264,7 +262,6 @@
           <div><span>Duração</span><b>${esc(w.duration)}</b></div>
           <div><span>Nível</span><b>${esc(w.level || '—')}</b></div>
         </div>
-        <p class="hero-equip">${esc(w.equipment || '')}</p>
       </section>
       ${blocks}
       ${isActive ? `<button class="link-danger" data-act="discard">Descartar treino em andamento</button>` : ''}
@@ -318,7 +315,7 @@
           ${best(hist.at(-1).sets) ? `<b>${Dots(kg(best(hist.at(-1).sets)))}<em>kg</em></b>` : ''}</div>
           <p class="hist-sets">${hist.at(-1).sets.map(s => `${s.w != null ? kg(s.w) + ' kg × ' : ''}${s.r ?? '—'}`).join('<i>·</i>')}</p>
           ${hist.length > 1 ? spark(hist.map(h => best(h.sets) || totalReps(h.sets))) : ''}`
-        : `<p class="muted">Primeira vez nesse exercício. ${wantsWeight(item) ? 'Anote o peso que usar e ele aparece aqui na próxima.' : ''}</p>`}
+        : `<p class="muted">Primeira vez.</p>`}
       </section>
       <nav class="ex-nav">
         <button class="round" data-act="prev" ${idx === 0 ? 'disabled' : ''} aria-label="Anterior">${ic('chevL')}</button>

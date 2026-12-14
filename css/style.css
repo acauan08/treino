@@ -159,7 +159,8 @@ button:disabled { opacity: .25; pointer-events: none; }
 .thumb canvas { width: 100%; height: 100%; display: block; }
 .row-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .row-main b { font-weight: 400; font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.row-main span { font-size: 13px; color: var(--mut); }
+.row-main span { font-size: 13px; color: var(--mut); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.row-main .rw { font-style: normal; font-weight: 600; color: var(--c1); margin-left: 8px; }
 .link-danger { display: block; margin: 26px auto 0; font-size: 13px; color: #ff7a7a; opacity: .75; }
 
 /* ---------- barra inferior ---------- */
