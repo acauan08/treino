@@ -281,6 +281,16 @@ button:disabled { opacity: .25; pointer-events: none; }
 .set.current .chk { border-color: rgba(255, 255, 255, .6); color: #fff; }
 .set.done .chk { background: var(--c1); border-color: var(--c1); color: #000; box-shadow: 0 0 18px -2px var(--c2); }
 
+.wbox {
+  display: flex; align-items: center; gap: 8px; margin-top: 14px; padding: 8px 8px 8px 18px;
+  border-radius: 26px; background: var(--card); border: 1px solid rgba(255, 255, 255, .16);
+}
+.wbox-l { flex: 1; font-size: 15px; display: flex; flex-direction: column; line-height: 1.2; }
+.wbox-l small { font-size: 11px; color: var(--mut); }
+.wfld { width: 96px; flex: none; }
+.step { width: 48px; height: 48px; border-radius: 50%; flex: none; background: var(--card2); font-size: 24px; font-weight: 300; display: grid; place-items: center; }
+.step:active { transform: scale(.92); background: #262626; }
+
 /* histórico */
 .hist { margin-top: 18px; padding: 18px; border-radius: var(--r); background: var(--card); border: 1px solid var(--line); }
 .hist-h { display: flex; justify-content: space-between; align-items: center; color: var(--mut); font-size: 14px; }

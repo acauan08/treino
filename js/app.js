@@ -96,13 +96,18 @@
   }
   function itemDone(item) { const l = active?.log[item.idx]; return l ? l.filter(s => s.done).length : 0; }
 
+  const lastWeight = item => { const l = historyFor(item.id).at(-1); const b = l ? best(l.sets) : 0; return b ? kg(b) : ''; };
+  const getW = item => (active.weights ||= {})[item.idx] ?? '';
+  const effW = item => getW(item) || lastWeight(item);
+  function setW(item, v) {
+    active.weights[item.idx] = v;
+    getLog(item).forEach(x => { if (x.done) x.w = v; });
+  }
   function suggest(item, i) {
     const log = getLog(item);
     const last = historyFor(item.id).at(-1);
     const ls = last ? (last.sets[i] || last.sets.at(-1)) : null;
-    let w = '';
-    for (let j = i - 1; j >= 0; j--) if (log[j].w !== '') { w = log[j].w; break; }
-    if (w === '' && ls?.w != null) w = kg(ls.w);
+    const w = lastWeight(item);
     let r = ls?.r != null ? String(ls.r) : '';
     if (!r) { const m = String(item.it.reps || '').match(/\d+/); r = m ? m[0] : ''; }
     return { w, r };
@@ -331,14 +336,17 @@
     const log = getLog(item);
     const hasW = wantsWeight(item);
     const first = log.findIndex(s => !s.done);
-    const kind = item.timed ? 'timed' : hasW ? 'wr' : 'r';
-    return `<div class="sets-h"><h3>${item.label === 'Volta' ? 'Voltas' : 'Séries'}</h3><span>${log.filter(s => s.done).length}/${item.sets}</span></div>` +
+    const kind = item.timed ? 'timed' : 'r';
+    const wbox = hasW ? `<div class="wbox"><span class="wbox-l">Peso<small>todas as séries</small></span>
+      <button class="step" data-act="wstep" data-d="-1" aria-label="Menos 1 kg">−</button>
+      <label class="fld wfld"><input type="text" inputmode="decimal" autocomplete="off" data-k="wall" value="${esc(getW(item))}" placeholder="${esc(lastWeight(item) || '0')}"><em>kg</em></label>
+      <button class="step" data-act="wstep" data-d="1" aria-label="Mais 1 kg">+</button></div>` : '';
+    return wbox + `<div class="sets-h"><h3>${item.label === 'Volta' ? 'Voltas' : 'Séries'}</h3><span>${log.filter(s => s.done).length}/${item.sets}</span></div>` +
       log.map((s, i) => {
         const sg = suggest(item, i);
         return `<div class="set ${kind} ${s.done ? 'done' : ''} ${i === first ? 'current' : ''}">
           <span class="set-n">${item.label} ${i + 1}</span>
           ${item.timed ? `<span class="set-t">${dur(item.it.time)}</span>` : `
-            ${hasW ? `<label class="fld"><input type="text" inputmode="decimal" autocomplete="off" data-i="${i}" data-k="w" value="${esc(s.w)}" placeholder="${esc(sg.w || '0')}"><em>kg</em></label>` : ''}
             <label class="fld"><input type="text" inputmode="numeric" autocomplete="off" data-i="${i}" data-k="r" value="${esc(s.r)}" placeholder="${esc(sg.r)}"><em>reps</em></label>`}
           <button class="chk" data-act="chk" data-i="${i}" aria-label="Concluir série">${ic('check')}</button>
         </div>`;
@@ -356,7 +364,7 @@
   function refreshPlaceholders() {
     $$('#sets input[data-k]').forEach(inp => {
       const sg = suggest(cur.item, +inp.dataset.i);
-      inp.placeholder = inp.dataset.k === 'w' ? (sg.w || '0') : sg.r;
+      if (inp.dataset.k === 'r') inp.placeholder = sg.r;
     });
   }
 
@@ -425,7 +433,7 @@
   function markSet(item, i, items) {
     const s = getLog(item)[i], sg = suggest(item, i);
     if (!item.timed) {
-      if (s.w === '' && wantsWeight(item)) s.w = sg.w;
+      if (wantsWeight(item)) s.w = effW(item);
       if (s.r === '') s.r = sg.r;
     }
     s.done = true; s.at = Date.now();
@@ -547,6 +555,11 @@
         saveActive(); paintSets(); paintTimer(true);
         break;
       }
+      case 'wstep': {
+        const n = Math.max(0, (num(effW(cur.item)) || 0) + +b.dataset.d);
+        setW(cur.item, kg(n)); saveActive(); paintSets();
+        break;
+      }
       case 'qchk': {
         if (!ensureActive(w)) return;
         const items = flatten(w), item = items[+b.dataset.idx], log = getLog(item);
@@ -586,7 +599,8 @@
   document.addEventListener('input', e => {
     const t = e.target;
     if (!cur || !t.dataset || !t.dataset.k) return;
-    getLog(cur.item)[+t.dataset.i][t.dataset.k] = t.value.trim();
+    if (t.dataset.k === 'wall') setW(cur.item, t.value.trim());
+    else getLog(cur.item)[+t.dataset.i][t.dataset.k] = t.value.trim();
     saveActive();
     refreshPlaceholders();
   });
