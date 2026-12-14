@@ -45,6 +45,7 @@ button:disabled { opacity: .25; pointer-events: none; }
 .icon-btn.sm .ic { width: 16px; height: 16px; }
 .brand { font-size: 17px; color: var(--c1); }
 .top > :last-child { justify-self: end; }
+.home-top { display: flex; justify-content: space-between; padding-left: 4px; }
 
 .sec { font-weight: 300; font-size: 26px; letter-spacing: -.02em; margin: 30px 4px 14px; }
 .note { color: var(--mut); font-size: 14px; margin: 0 4px 6px; line-height: 1.4; }

@@ -199,9 +199,8 @@
     }
 
     app.innerHTML = `
-      <header class="top">
-        <span class="brand">${Dots(String(now.getDate()).padStart(2, '0') + '.' + String(now.getMonth() + 1).padStart(2, '0'))}</span>
-        <h1>Treino</h1>
+      <header class="top home-top">
+        <span class="brand">${Dots('TREIN.ACA')}</span>
         <a class="icon-btn" href="#/progresso" aria-label="Evolução">${ic('chart')}</a>
       </header>
       <section class="stats">
