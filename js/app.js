@@ -404,7 +404,18 @@
       <div class="backup">
         <button class="pill" data-act="export"><span>Exportar</span><span class="arrow">${ic('up')}</span></button>
         <label class="pill"><span>Importar</span><span class="arrow">${ic('down')}</span><input type="file" accept="application/json,.json" id="importfile" hidden></label>
-      </div>`;
+      </div>
+      <button class="link-soft" data-act="hardreload">Forçar atualização do app</button>`;
+  }
+
+  /* limpa cache e service worker (dados do treino ficam, estão no localStorage) */
+  async function hardReload() {
+    toast('Atualizando…');
+    try {
+      if ('caches' in window) for (const k of await caches.keys()) await caches.delete(k);
+      if (navigator.serviceWorker) for (const r of await navigator.serviceWorker.getRegistrations()) await r.unregister();
+    } catch {}
+    location.replace(location.pathname + '?u=' + Date.now() + location.hash);
   }
 
   /* ---------- timers ---------- */
@@ -606,6 +617,7 @@
         break;
       }
       case 'export': exportData(); break;
+      case 'hardreload': hardReload(); break;
       case 'delsess': {
         const s = sessions.find(x => x.id === b.dataset.id);
         if (s && confirm(`Apagar o treino de ${fmtDate(s.date)}?`)) {
