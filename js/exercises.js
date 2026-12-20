@@ -7,6 +7,7 @@
     ua/fa: braço / antebraço   (1 = lado de perto, 2 = lado de longe)
     th/sh: coxa / canela
   view:  'side' (perfil, olhando p/ direita) ou 'front' (de frente)
+  plant: ['feet'] / ['hands'] / ['hand1'] = pés/mãos ficam presos no chão onde estão na 1ª pose
   root:  'ankle' = pé fica fixo no chão (at = posição do tornozelo); senão 'at' é o quadril
   equip: 'db2' dois halteres · 'db1' um halter · 'kb' kettlebell
   muscles: grupos que acendem — all, chest, abs, core, back, lowback, glute, hipflex,
@@ -33,7 +34,7 @@ window.EXERCISES = {
   'mobilidade-quadril-toracica': {
     name: 'Mobilidade de quadril e torácica',
     muscles: ['glute', 'abs'],
-    view: 'front', at: [80, 89], dur: 1.5,
+    view: 'front', at: [80, 89], dur: 1.5, plant: ['feet'],
     pose: { ua1: -35, fa1: 40, ua2: 35, fa2: -40 },
     frames: [
       { hip: [76, 89], torso: 172, th1: 2, sh1: 2, th2: 9, sh2: 9 },
@@ -157,7 +158,7 @@ window.EXERCISES = {
   'prancha': {
     name: 'Prancha',
     muscles: ['core'],
-    at: [92, 124], dur: 2.2,
+    at: [92, 124], dur: 2.2, plant: ['feet', 'hands'],
     pose: { torso: -100, ua1: 0, fa1: -90, ua2: 0, fa2: -90, th1: 77, sh1: 77, th2: 77, sh2: 77, foot: 2 },
     frames: [{}, { hip: [92, 122.5] }],
     cues: ['Cotovelos abaixo dos ombros', 'Corpo em linha reta, glúteo contraído', 'Respire, não prenda o ar'],
@@ -170,9 +171,9 @@ window.EXERCISES = {
     at: [80, 88], dur: 0.32, cycle: true,
     frames: [
       { ua1: 0, fa1: 80, ua2: 0, fa2: 80 },
-      { hip: [80, 87], th1: 92, sh1: 0, ua1: -35, fa1: 55, ua2: 38, fa2: 125 },
+      { th1: 92, sh1: 0, ua1: -35, fa1: 55, ua2: 38, fa2: 125 },
       { ua1: 0, fa1: 80, ua2: 0, fa2: 80 },
-      { hip: [80, 87], th2: 92, sh2: 0, ua1: 38, fa1: 125, ua2: -35, fa2: 55 },
+      { th2: 92, sh2: 0, ua1: 38, fa1: 125, ua2: -35, fa2: 55 },
       { ua1: 0, fa1: 80, ua2: 0, fa2: 80 },
     ],
     cues: ['Suba os joelhos até a altura do quadril', 'Braços acompanham, alternando com as pernas', 'Tronco alto, ritmo constante'],
@@ -202,18 +203,18 @@ window.EXERCISES = {
   'agachamento-sumo': {
     name: 'Agachamento sumô',
     muscles: ['quad', 'glute'],
-    view: 'front', at: [80, 88], equip: 'kb', dur: 1.2,
+    view: 'front', at: [80, 90.5], equip: 'kb', dur: 1.2, plant: ['feet'],
     pose: { ua1: 16, fa1: 16, ua2: -16, fa2: -16 },
     frames: [
       { th1: -18, sh1: -18, th2: 18, sh2: 18 },
-      { hip: [80, 99], th1: -60, sh1: 14.5, th2: 60, sh2: -14.5 },
+      { hip: [80, 104], th1: -60, sh1: 14.5, th2: 60, sh2: -14.5 },
     ],
     cues: ['Pés bem afastados e apontados para fora', 'Kettlebell pendurado entre as pernas, braços soltos', 'Desça com os joelhos abrindo na direção dos pés, tronco alto'],
   },
   'ponte-supino': {
     name: 'Elevação pélvica + supino',
     muscles: ['glute', 'chest', 'arm'],
-    at: [96, 131], equip: 'db2', dur: 1.3,
+    at: [96, 131], equip: 'db2', dur: 1.3, plant: ['feet'],
     pose: { torso: -90, th1: 140, sh1: 25, th2: 132, sh2: 22 },
     frames: [
       { ua1: 95, fa1: 178, ua2: 95, fa2: 178 },
@@ -245,7 +246,7 @@ window.EXERCISES = {
   'flexao-fechada': {
     name: 'Flexão com pegada fechada',
     muscles: ['chest', 'arm'],
-    at: [106, 112], dur: 1.2,
+    at: [106, 112], dur: 1.2, plant: ['feet', 'hands'],
     pose: { foot: 2 },
     frames: [
       { torso: -117.7, th1: 62.3, sh1: 62.3, th2: 62.3, sh2: 62.3, ua1: 0, fa1: 0, ua2: 0, fa2: 0 },
@@ -278,7 +279,7 @@ window.EXERCISES = {
   'prancha-lateral': {
     name: 'Prancha lateral',
     muscles: ['core'],
-    view: 'front', at: [96, 118], dur: 2.2,
+    view: 'front', at: [96, 118], dur: 2.2, plant: ['feet', 'hand1'],
     pose: { torso: -110, th1: 70, sh1: 70, th2: 70, sh2: 70, ua1: 0, fa1: -90, ua2: 172, fa2: 172 },
     frames: [{}, { hip: [96, 119.5] }],
     cues: ['Antebraço no chão, cotovelo abaixo do ombro', 'Quadril alto, corpo em linha reta', 'Metade do tempo de cada lado'],

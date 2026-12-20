@@ -16,7 +16,8 @@
     rounds:  número de voltas (circuito) — vale como "séries" para todos os itens
     restLabel: texto do descanso (só informativo)
 
-  Temas de cor: lime, pink, blue, orange, violet
+  theme: gradiente da capa do treino (o resto do app é sempre verde)
+         lime, mint, teal, pink, blue, orange, violet
 */
 window.WORKOUTS = [
   {
@@ -67,7 +68,7 @@ window.WORKOUTS = [
     id: 'full-body-b',
     tag: 'B',
     name: 'Full Body B',
-    theme: 'blue',
+    theme: 'mint',
     level: 'Intermediário',
     equipment: 'Halteres até 10 kg · Kettlebell até 8 kg',
     blocks: [

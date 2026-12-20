@@ -7,13 +7,16 @@
   /* ---------- tema ---------- */
   const THEMES = {
     lime: { c1: '#dcf76e', c2: '#86a61a', deep: '#141b05' },
+    mint: { c1: '#a6f7d2', c2: '#139a6c', deep: '#032419' },
+    teal: { c1: '#9ff0f0', c2: '#0f8f95', deep: '#03201f' },
     pink: { c1: '#ff74b4', c2: '#c8156a', deep: '#2a0517' },
     blue: { c1: '#62bdff', c2: '#2442e6', deep: '#070d33' },
     orange: { c1: '#ffc040', c2: '#ff4a12', deep: '#2b0a02' },
     violet: { c1: '#d891ff', c2: '#7c20d8', deep: '#1a0630' },
   };
   const vars = t => { const c = THEMES[t] || THEMES.lime; return `--c1:${c.c1};--c2:${c.c2};--deep:${c.deep}`; };
-  const setTheme = t => document.body.setAttribute('style', vars(t));
+  /* o app é sempre verde; o tema de cada treino só pinta o gradiente da capa */
+  const setTheme = () => document.body.setAttribute('style', vars('lime'));
 
   /* ---------- ícones ---------- */
   const PATHS = {
@@ -207,7 +210,7 @@
     if (active && W(active.workoutId)) {
       const w = W(active.workoutId), items = flatten(w);
       const done = items.reduce((a, it) => a + itemDone(it), 0), total = items.reduce((a, it) => a + it.sets, 0);
-      resume = `<a class="resume" href="#/w/${w.id}/e/${firstOpen(items)}" style="${vars(w.theme)}">
+      resume = `<a class="resume" href="#/w/${w.id}/e/${firstOpen(items)}">
         <span class="pulse"></span><div><b>Treino em andamento</b><span>${esc(w.name)} · ${done}/${total} séries</span></div>${ic('chev')}</a>`;
     }
 
@@ -267,7 +270,7 @@
         <a class="icon-btn" href="#/" aria-label="Voltar">${ic('back')}</a>
         <h1>${esc(w.name)}</h1><span></span>
       </header>
-      <section class="hero glass">
+      <section class="hero glass" style="${vars(w.theme)}">
         <div class="blob"></div>
         <div class="hero-tag">${Dots(w.tag)}</div>
         <div class="hero-meta">
@@ -420,9 +423,8 @@
     let cells = '<span class="cd-pad"></span>'.repeat(lead);
     for (let d = 1; d <= days; d++) {
       const ss = byDay.get(d) || [], t = new Date(y, m, d).getTime();
-      const w = ss.length ? W(ss[0].workoutId) : null;
       const cls = ['cd', ss.length ? 'on' : '', t === today ? 'today' : '', t > today ? 'future' : ''].join(' ');
-      cells += `<span class="${cls}" ${w ? `style="${vars(w.theme)}"` : ''}>${d}${ss.length ? `<i>${esc(ss.map(s => W(s.workoutId)?.tag || '•').join(''))}</i>` : ''}</span>`;
+      cells += `<span class="${cls}">${d}${ss.length ? `<i>${esc(ss.map(s => W(s.workoutId)?.tag || '•').join(''))}</i>` : ''}</span>`;
     }
 
     const tags = window.WORKOUTS.map(w => ({ w, n: inMonth.filter(s => s.workoutId === w.id).length })).filter(x => x.n);
@@ -478,7 +480,7 @@
       </section>
       <section class="mstats">
         <div class="stat"><span class="lbl">Treinos no mês</span><div class="big">${Dots(inMonth.length)}</div></div>
-        <div class="stat"><span class="lbl">Por treino</span><div class="mtags">${tags.map(t => `<span style="${vars(t.w.theme)}"><b>${Dots(t.w.tag)}</b>×${t.n}</span>`).join('') || '<em>nenhum</em>'}</div></div>
+        <div class="stat"><span class="lbl">Por treino</span><div class="mtags">${tags.map(t => `<span><b>${Dots(t.w.tag)}</b>×${t.n}</span>`).join('') || '<em>nenhum</em>'}</div></div>
       </section>
       <h2 class="sec">Por mês</h2>
       <div class="mbars">${bars}</div>

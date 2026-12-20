@@ -40,7 +40,18 @@
     return o;
   }
 
-  function solve(p, ex) {
+  /* cinemática inversa de 2 segmentos: junta do meio (joelho/cotovelo) do lado mais próximo da dica */
+  function ik(o, t, l1, l2, hint) {
+    const dx = t[0] - o[0], dy = t[1] - o[1], d0 = Math.hypot(dx, dy) || 1e-6;
+    const d = Math.min(l1 + l2 - 1e-4, Math.max(Math.abs(l1 - l2) + 1e-4, d0));
+    const u = [dx / d0, dy / d0], a = (l1 * l1 - l2 * l2 + d * d) / (2 * d), h = Math.sqrt(Math.max(0, l1 * l1 - a * a));
+    const b = add(o, u, a), c1 = [b[0] - u[1] * h, b[1] + u[0] * h], c2 = [b[0] + u[1] * h, b[1] - u[0] * h];
+    const mid = Math.hypot(c1[0] - hint[0], c1[1] - hint[1]) <= Math.hypot(c2[0] - hint[0], c2[1] - hint[1]) ? c1 : c2;
+    return [mid, add(o, u, d)];
+  }
+  const ang = (a, b) => Math.atan2(b[0] - a[0], b[1] - a[1]) / D;
+
+  function solve(p, ex, pin) {
     const front = ex.view === 'front';
     const hip = ex.root === 'ankle' ? add(add(p.at || ex.at, V(p.sh1, L.sh), -1), V(p.th1, L.th), -1) : (p.hip || ex.at);
     const d = V(p.torso, 1), perp = [-d[1], d[0]];
@@ -49,12 +60,20 @@
     const sc = add(neck, d, -3);
     const s1 = front ? add(sc, perp, -11) : sc, s2 = front ? add(sc, perp, 11) : sc;
     const p1 = front ? add(hip, perp, -6) : hip, p2 = front ? add(hip, perp, 6) : hip;
-    const e1 = add(s1, V(p.ua1, L.ua)), h1 = add(e1, V(p.fa1, L.fa));
-    const e2 = add(s2, V(p.ua2, L.ua)), h2 = add(e2, V(p.fa2, L.fa));
-    const k1 = add(p1, V(p.th1, L.th)), a1 = add(k1, V(p.sh1, L.sh));
-    const k2 = add(p2, V(p.th2, L.th)), a2 = add(k2, V(p.sh2, L.sh));
-    const f1 = front ? add(a1, [-4, 0]) : add(a1, V(p.foot ?? p.sh1 + 90, L.foot));
-    const f2 = front ? add(a2, [4, 0]) : add(a2, V(p.foot ?? p.sh2 + 90, L.foot));
+    let e1 = add(s1, V(p.ua1, L.ua)), h1 = add(e1, V(p.fa1, L.fa));
+    let e2 = add(s2, V(p.ua2, L.ua)), h2 = add(e2, V(p.fa2, L.fa));
+    let k1 = add(p1, V(p.th1, L.th)), a1 = add(k1, V(p.sh1, L.sh));
+    let k2 = add(p2, V(p.th2, L.th)), a2 = add(k2, V(p.sh2, L.sh));
+    // pontos presos (plant): pé/mão ficam onde estavam na 1ª pose, joelho/cotovelo se ajustam
+    let fa1 = p.fa1, fa2 = p.fa2, sh1 = p.sh1, sh2 = p.sh2;
+    if (pin) {
+      if (pin.a1) { [k1, a1] = ik(p1, pin.a1, L.th, L.sh, k1); sh1 = ang(k1, a1); }
+      if (pin.a2) { [k2, a2] = ik(p2, pin.a2, L.th, L.sh, k2); sh2 = ang(k2, a2); }
+      if (pin.h1) { [e1, h1] = ik(s1, pin.h1, L.ua, L.fa, e1); fa1 = ang(e1, h1); }
+      if (pin.h2) { [e2, h2] = ik(s2, pin.h2, L.ua, L.fa, e2); fa2 = ang(e2, h2); }
+    }
+    const f1 = front ? add(a1, [-4, 0]) : add(a1, V(p.foot ?? sh1 + 90, L.foot));
+    const f2 = front ? add(a2, [4, 0]) : add(a2, V(p.foot ?? sh2 + 90, L.foot));
     const far = !front;
     // [chave, a, b, raio inicial, raio final, lado de longe]
     const segs = [
@@ -65,7 +84,7 @@
       ['ua1', s1, e1, 3.2, 2.6, false], ['fa1', e1, h1, 2.6, 2.1, false],
     ];
     if (front) segs.push(['shl', s1, s2, 2.8, 2.8, false], ['hp', p1, p2, 3.6, 3.6, false]);
-    return { segs, head, h1, h2, fa1: p.fa1, fa2: p.fa2 };
+    return { segs, head, h1, h2, a1, a2, fa1, fa2 };
   }
 
   const hexRgb = h => { const m = h.replace('#', '').match(/../g); return m ? m.map(x => parseInt(x, 16)).join(',') : '220,247,110'; };
@@ -83,7 +102,18 @@
   function mount(container, id) {
     const ex = window.EXERCISES[id];
     if (!ex || !ex.frames) return;
-    const frames = ex.frames.map(f => ({ ...BASE, ...(ex.pose || {}), ...f }));
+    // toda pose tem quadril definido; senão a interpolação "pula" e o corpo (e o chão) parecem trocar de lugar
+    const base = ex.root === 'ankle' ? BASE : { ...BASE, hip: ex.at };
+    const frames = ex.frames.map(f => ({ ...base, ...(ex.pose || {}), ...f }));
+    // plant: ['feet'] e/ou ['hands'] (ou 'hand1') — presos na posição da 1ª pose
+    let pin = null;
+    if (ex.plant) {
+      const q = solve(frames[0], ex), pl = ex.plant;
+      pin = {};
+      if (pl.includes('feet')) { pin.a1 = q.a1; pin.a2 = q.a2; }
+      if (pl.includes('hands') || pl.includes('hand1')) pin.h1 = q.h1;
+      if (pl.includes('hands')) pin.h2 = q.h2;
+    }
     const regions = (ex.muscles || []).flatMap(m => REGIONS[m] || []);
     const isHi = (key, t) => regions.some(([k, t0, t1]) =>
       (k === '*' || k === key || k === key.replace(/\d$/, '')) && t >= t0 && t <= t1);
@@ -103,7 +133,7 @@
     const box = [Infinity, Infinity, -Infinity, -Infinity];
     const grow = (p, r) => { box[0] = Math.min(box[0], p[0] - r); box[1] = Math.min(box[1], p[1] - r); box[2] = Math.max(box[2], p[0] + r); box[3] = Math.max(box[3], p[1] + r); };
     for (let k = 0; k < frames.length; k++) for (let u = 0; u <= 1; u += 0.125) {
-      const q = solve(lerp(frames[k], frames[(k + 1) % frames.length], u), ex);
+      const q = solve(lerp(frames[k], frames[(k + 1) % frames.length], u), ex, pin);
       for (const sg of q.segs) { grow(sg[1], sg[3] + 1); grow(sg[2], sg[4] + 1); }
       grow(q.head, 8); grow(q.h1, 7); grow(q.h2, 7);
     }
@@ -159,7 +189,7 @@
           if (!ex.cycle) { u = Math.min(1, Math.max(0, (u - 0.12) / 0.76)); u = (1 - Math.cos(Math.PI * u)) / 2; }
           pose = lerp(frames[k], frames[(k + 1) % frames.length], u);
         }
-        const s = solve(pose, ex);
+        const s = solve(pose, ex, pin);
         grid.fill(0);
         if ((ex.props || []).includes('bench')) {
           stampSeg('bench', [119, 122], [150, 122], 2.2, 2.2, true);
@@ -213,5 +243,5 @@
     return f;
   }
 
-  window.Figure = { mount };
+  window.Figure = { mount, solve };
 })();

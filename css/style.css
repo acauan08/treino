@@ -132,7 +132,7 @@ button:disabled { opacity: .25; pointer-events: none; }
 .block-h { display: flex; align-items: baseline; justify-content: space-between; margin: 0 4px 6px; }
 .block-h h2 { font-weight: 300; font-size: 23px; letter-spacing: -.02em; }
 .block-h span { color: var(--mut); font-size: 14px; }
-.rows { display: grid; gap: 8px; margin-top: 12px; }
+.rows { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin-top: 12px; }
 .row {
   display: flex; align-items: center; gap: 8px; padding: 8px 8px 8px 8px; border-radius: 24px;
   background: var(--card); border: 1px solid var(--line); transition: background .3s;
