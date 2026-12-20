@@ -84,7 +84,7 @@
     return out;
   }
   const wantsWeight = item => item.it.weight ?? !!item.ex.equip;
-  const presc = item => item.timed
+  const presc = item => item.timed && !item.it.reps
     ? (item.sets > 1 ? `${item.sets} × ${dur(item.it.time)}` : dur(item.it.time))
     : `${item.sets} × ${item.it.reps || ''}`;
 

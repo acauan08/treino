@@ -10,7 +10,7 @@
   root:  'ankle' = pé fica fixo no chão (at = posição do tornozelo); senão 'at' é o quadril
   equip: 'db2' dois halteres · 'db1' um halter · 'kb' kettlebell
   muscles: grupos que acendem — all, chest, abs, core, back, lowback, glute, hipflex,
-          quad, ham, calf, delt, arm, lat1, bi1
+          quad, ham, calf, delt, arm, lat1, bi1, tri1
   dur:   segundos por movimento · cycle: animação contínua (sem ida e volta)
 
   Mover um exercício de um treino pro outro (ex.: do A pro B) não precisa de nada:
@@ -161,5 +161,126 @@ window.EXERCISES = {
     pose: { torso: -100, ua1: 0, fa1: -90, ua2: 0, fa2: -90, th1: 77, sh1: 77, th2: 77, sh2: 77, foot: 2 },
     frames: [{}, { hip: [92, 122.5] }],
     cues: ['Cotovelos abaixo dos ombros', 'Corpo em linha reta, glúteo contraído', 'Respire, não prenda o ar'],
+  },
+
+  /* ---------- Treino B ---------- */
+  'marcha-joelhos': {
+    name: 'Marcha com joelhos elevados',
+    muscles: ['hipflex', 'quad', 'calf'],
+    at: [80, 88], dur: 0.32, cycle: true,
+    frames: [
+      { ua1: 0, fa1: 80, ua2: 0, fa2: 80 },
+      { hip: [80, 87], th1: 92, sh1: 0, ua1: -35, fa1: 55, ua2: 38, fa2: 125 },
+      { ua1: 0, fa1: 80, ua2: 0, fa2: 80 },
+      { hip: [80, 87], th2: 92, sh2: 0, ua1: 38, fa1: 125, ua2: -35, fa2: 55 },
+      { ua1: 0, fa1: 80, ua2: 0, fa2: 80 },
+    ],
+    cues: ['Suba os joelhos até a altura do quadril', 'Braços acompanham, alternando com as pernas', 'Tronco alto, ritmo constante'],
+  },
+  'mobilidade-tornozelo-quadril': {
+    name: 'Mobilidade de tornozelo e quadril',
+    muscles: ['calf', 'glute'],
+    root: 'ankle', at: [84, 138], dur: 1.4,
+    pose: { ua1: 80, fa1: 85, ua2: 80, fa2: 85 },
+    frames: [
+      {},
+      { torso: 165, th1: 55, sh1: -32, th2: 55, sh2: -32 },
+    ],
+    cues: ['Leve os joelhos à frente dos dedos sem tirar o calcanhar do chão', 'Volte e repita, depois faça círculos amplos com o quadril', 'Movimento suave, sem forçar'],
+  },
+  'open-book': {
+    name: 'Rotação torácica (Open Book)',
+    muscles: ['back', 'chest'],
+    at: [96, 133], dur: 1.8,
+    pose: { torso: -90, th1: 140, sh1: 25, th2: 136, sh2: 24, ua2: 100, fa2: 100 },
+    frames: [
+      { ua1: 100, fa1: 100 },
+      { ua1: 262, fa1: 262 },
+    ],
+    cues: ['Deitado de lado, joelhos dobrados e braços estendidos à frente', 'Abra o braço de cima em arco até o outro lado, girando o peito', 'Olhe para a mão e volte devagar · metade do tempo de cada lado'],
+  },
+  'agachamento-sumo': {
+    name: 'Agachamento sumô',
+    muscles: ['quad', 'glute'],
+    view: 'front', at: [80, 88], equip: 'kb', dur: 1.2,
+    pose: { ua1: 16, fa1: 16, ua2: -16, fa2: -16 },
+    frames: [
+      { th1: -18, sh1: -18, th2: 18, sh2: 18 },
+      { hip: [80, 99], th1: -60, sh1: 14.5, th2: 60, sh2: -14.5 },
+    ],
+    cues: ['Pés bem afastados e apontados para fora', 'Kettlebell pendurado entre as pernas, braços soltos', 'Desça com os joelhos abrindo na direção dos pés, tronco alto'],
+  },
+  'ponte-supino': {
+    name: 'Elevação pélvica + supino',
+    muscles: ['glute', 'chest', 'arm'],
+    at: [96, 131], equip: 'db2', dur: 1.3,
+    pose: { torso: -90, th1: 140, sh1: 25, th2: 132, sh2: 22 },
+    frames: [
+      { ua1: 95, fa1: 178, ua2: 95, fa2: 178 },
+      { hip: [96, 117], torso: -65, th1: 107, sh1: 6, th2: 103, sh2: 9, ua1: 180, fa1: 180, ua2: 180, fa2: 180 },
+    ],
+    cues: ['Deitado, pés no chão e halteres na altura do peito', 'Suba o quadril e empurre os halteres ao mesmo tempo', 'Aperte o glúteo em cima e desça tudo junto, devagar'],
+  },
+  'crucifixo-inverso': {
+    name: 'Crucifixo inverso inclinado',
+    muscles: ['back', 'delt'],
+    root: 'ankle', at: [84, 138], equip: 'db2', dur: 1.2,
+    pose: { torso: 102, th1: 20, sh1: -8, th2: 20, sh2: -8 },
+    frames: [
+      { ua1: 4, fa1: 8, ua2: 4, fa2: 8 },
+      { ua1: -62, fa1: -56, ua2: -58, fa2: -52 },
+    ],
+    cues: ['Tronco inclinado à frente, coluna reta e joelhos levemente dobrados', 'Abra os braços para os lados até a linha dos ombros', 'Cotovelos levemente dobrados, junte as escápulas em cima'],
+  },
+  'rosca-martelo': {
+    name: 'Rosca martelo',
+    muscles: ['arm'],
+    root: 'ankle', at: [80, 138], equip: 'db2', dur: 1,
+    frames: [
+      { ua1: 2, fa1: 4, ua2: 2, fa2: 4 },
+      { ua1: -6, fa1: 150, ua2: -6, fa2: 150 },
+    ],
+    cues: ['Pegada neutra, palmas viradas uma para a outra', 'Cotovelos colados ao corpo, sem balançar', 'Desça devagar'],
+  },
+  'flexao-fechada': {
+    name: 'Flexão com pegada fechada',
+    muscles: ['chest', 'arm'],
+    at: [106, 112], dur: 1.2,
+    pose: { foot: 2 },
+    frames: [
+      { torso: -117.7, th1: 62.3, sh1: 62.3, th2: 62.3, sh2: 62.3, ua1: 0, fa1: 0, ua2: 0, fa2: 0 },
+      { hip: [101, 126.3], torso: -100, th1: 80, sh1: 80, th2: 80, sh2: 80, ua1: 89, fa1: -39, ua2: 89, fa2: -39 },
+    ],
+    cues: ['Mãos abaixo dos ombros, mais juntas que o normal', 'Cotovelos raspando o corpo na descida', 'Corpo em linha reta · se precisar, apoie os joelhos'],
+  },
+  'triceps-coice': {
+    name: 'Tríceps coice',
+    muscles: ['tri1'],
+    at: [82, 88], equip: 'db1', props: ['bench'], dur: 1,
+    pose: { torso: 100, ua2: 20, fa2: 20, th1: 12, sh1: -4, th2: -14, sh2: -6, ua1: -78 },
+    frames: [
+      { fa1: 2 },
+      { fa1: -80 },
+    ],
+    cues: ['Apoie uma mão, braço de trabalho colado ao corpo', 'Estenda o cotovelo para trás até o braço ficar reto', 'Só o antebraço se mexe · faça um lado, depois o outro'],
+  },
+  'russian-twist': {
+    name: 'Russian twist',
+    muscles: ['abs'],
+    at: [86, 135], dur: 0.8,
+    pose: { torso: -150, th1: 125, sh1: 50, th2: 120, sh2: 52 },
+    frames: [
+      { ua1: 120, fa1: 60, ua2: 124, fa2: 64 },
+      { torso: -146, ua1: 60, fa1: 60, ua2: 64, fa2: 64 },
+    ],
+    cues: ['Sentado, tronco inclinado para trás e pés fora do chão', 'Gire o tronco levando as mãos de um lado ao outro', 'Abdômen firme · se precisar, apoie os calcanhares'],
+  },
+  'prancha-lateral': {
+    name: 'Prancha lateral',
+    muscles: ['core'],
+    view: 'front', at: [96, 118], dur: 2.2,
+    pose: { torso: -110, th1: 70, sh1: 70, th2: 70, sh2: 70, ua1: 0, fa1: -90, ua2: 172, fa2: 172 },
+    frames: [{}, { hip: [96, 119.5] }],
+    cues: ['Antebraço no chão, cotovelo abaixo do ombro', 'Quadril alto, corpo em linha reta', 'Metade do tempo de cada lado'],
   },
 };
