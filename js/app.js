@@ -52,6 +52,19 @@
   let sessions = store.get('sessions', []);
   let active = store.get('active', null);
   const saveSessions = () => store.set('sessions', sessions);
+
+  /* exercício renomeado (ver EX_ALIASES em exercises.js): o histórico antigo passa pro id novo */
+  const ALIAS = window.EX_ALIASES || {};
+  const canon = id => { let n = 0; while (ALIAS[id] && n++ < 10) id = ALIAS[id]; return id; };
+  function migrateIds(list) {
+    let changed = false;
+    for (const s of list) for (const e of s.entries || []) {
+      const c = canon(e.ex);
+      if (c !== e.ex) { e.ex = c; changed = true; }
+    }
+    return changed;
+  }
+  if (migrateIds(sessions)) saveSessions();
   const saveActive = () => (active ? store.set('active', active) : store.del('active'));
   navigator.storage?.persist?.();
 
@@ -201,11 +214,10 @@
     app.innerHTML = `
       <header class="top home-top">
         <span class="brand">${Dots('trein.ACA')}</span>
-        <a class="icon-btn" href="#/progresso" aria-label="Evolução">${ic('chart')}</a>
       </header>
       <section class="stats">
         <div class="stat"><span class="lbl">Este mês</span><div class="big">${Dots(month)}</div><span class="unit">treinos</span></div>
-        <div class="stat"><span class="lbl">Semana</span><div class="week">${week}</div><span class="unit">${now.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' })}</span></div>
+        <a class="stat stat-link" href="#/mes" aria-label="Ver calendário do mês"><span class="lbl">Semana<span class="lbl-go">${ic('chev')}</span></span><div class="week">${week}</div><span class="unit">${now.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' })}</span></a>
       </section>
       ${resume}
       <h2 class="sec">Programa</h2>
@@ -218,7 +230,7 @@
             <div class="wcard-top"><span class="wtag">${Dots(w.tag)}</span>${w === next ? '<span class="chip">Próximo</span>' : ''}<span class="go">${ic('chev')}</span></div>
             <div class="wcard-bottom">
               <h3>${esc(w.name)}</h3>
-              <p>${esc(w.duration)} · ${items.length} exercícios</p>
+              <p>${items.length} exercícios</p>
               <p class="muted">${last ? 'Último: ' + rel(last.date) : 'Ainda não feito'}</p>
             </div></a>`;
         }).join('')}
@@ -246,7 +258,7 @@
           </button></div>`;
       }).join('');
       return `<section class="block">
-        <div class="block-h"><h2>${esc(b.name)}</h2><span>${esc(b.duration || '')}</span></div>
+        <div class="block-h"><h2>${esc(b.name)}</h2></div>
         <div class="rows">${rows}</div></section>`;
     }).join('');
 
@@ -259,7 +271,6 @@
         <div class="blob"></div>
         <div class="hero-tag">${Dots(w.tag)}</div>
         <div class="hero-meta">
-          <div><span>Duração</span><b>${esc(w.duration)}</b></div>
           <div><span>Nível</span><b>${esc(w.level || '—')}</b></div>
         </div>
       </section>
@@ -364,41 +375,15 @@
     });
   }
 
-  function renderProgress() {
-    cur = null;
-    setTheme(nextWorkout().theme);
-    const ids = [...new Set(sessions.flatMap(s => s.entries.filter(e => e.sets.some(x => x.w || x.r)).map(e => e.ex)))];
-    const cards = ids.map(id => {
-      const h = historyFor(id);
-      const ex = window.EXERCISES[id] || { name: id };
-      const usesW = h.some(x => best(x.sets) > 0);
-      const vals = h.map(x => usesW ? best(x.sets) : totalReps(x.sets));
-      const last = vals.at(-1), first = vals[0];
-      const diff = last - first;
-      const delta = h.length > 1 ? (diff > 0 ? `+${kg(diff)}` : diff < 0 ? `−${kg(-diff)}` : '=') + (usesW ? ' kg' : ' reps') + ' desde o início' : 'primeiro registro';
-      return `<details class="pcard">
-        <summary>
-          <div class="pc-top"><div><b>${esc(ex.name)}</b><span>${h.length} ${h.length === 1 ? 'treino' : 'treinos'} · ${delta}</span></div>
-          <div class="pc-val">${Dots(kg(last))}<em>${usesW ? 'kg' : 'reps'}</em></div></div>
-          ${spark(vals)}
-        </summary>
-        <div class="pc-hist">${h.slice().reverse().slice(0, 12).map(x => `<div><span>${fmtDate(x.date)}</span><span>${x.sets.map(s => `${s.w != null ? kg(s.w) + '×' : ''}${s.r ?? '—'}`).join('  ')}</span></div>`).join('')}</div>
-      </details>`;
-    }).join('');
-    const list = sessions.slice().reverse().map(s => {
+  /* histórico do mês + backup (antiga tela Evolução, agora no fim do calendário) */
+  function extrasHTML(list) {
+    const rows = list.slice().reverse().map(s => {
       const w = W(s.workoutId);
       const n = s.entries.reduce((a, e) => a + e.sets.length, 0);
-      return `<div class="sess"><div><b>${esc(w?.name || s.workoutId)}</b><span>${fmtDate(s.date)} · ${rel(s.date)} · ${s.min ?? '?'} min · ${n} séries</span></div>
+      return `<div class="sess"><div><b>${esc(w?.name || s.workoutId)}</b><span>${fmtDate(s.date)} · ${rel(s.date)} · ${n} séries</span></div>
         <button class="icon-btn sm" data-act="delsess" data-id="${esc(s.id)}" aria-label="Apagar">${ic('x')}</button></div>`;
     }).join('');
-
-    app.innerHTML = `
-      <header class="top">
-        <a class="icon-btn" href="#/" aria-label="Voltar">${ic('back')}</a>
-        <h1>Evolução</h1><span></span>
-      </header>
-      ${cards || '<p class="empty">Nenhum treino salvo ainda. Finalize um treino e a evolução aparece aqui.</p>'}
-      ${list ? `<h2 class="sec">Histórico</h2><div class="sess-list">${list}</div>` : ''}
+    return `${rows ? `<h2 class="sec">Treinos do mês</h2><div class="sess-list">${rows}</div>` : ''}
       <h2 class="sec">Backup</h2>
       <p class="note">Os dados ficam salvos neste aparelho. Exporte de vez em quando para garantir.</p>
       <div class="backup">
@@ -406,6 +391,100 @@
         <label class="pill"><span>Importar</span><span class="arrow">${ic('down')}</span><input type="file" accept="application/json,.json" id="importfile" hidden></label>
       </div>
       <button class="link-soft" data-act="hardreload">Forçar atualização do app</button>`;
+  }
+  const rerender = () => { const y = window.scrollY; route(); window.scrollTo(0, y); };
+
+  /* ---------- calendário / evolução por mês ---------- */
+  const MESES = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
+  const mkey = d => { const x = new Date(d); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}`; };
+  const mstart = k => { const [y, m] = k.split('-').map(Number); return new Date(y, m - 1, 1); };
+  const mshift = (k, n) => { const d = mstart(k); d.setMonth(d.getMonth() + n); return mkey(d); };
+  const mshort = k => MESES[mstart(k).getMonth()].slice(0, 3).toLowerCase();
+
+  function renderMonth(key) {
+    cur = null;
+    const nowKey = mkey(Date.now());
+    if (!/^\d{4}-\d{2}$/.test(key || '')) key = nowKey;
+    if (key > nowKey) key = nowKey;
+    const firstKey = sessions.length ? mkey(sessions[0].date) : nowKey;
+    setTheme(nextWorkout().theme);
+
+    const inMonth = sessions.filter(s => mkey(s.date) === key);
+    const byDay = new Map();
+    for (const s of inMonth) { const d = new Date(s.date).getDate(); byDay.set(d, [...(byDay.get(d) || []), s]); }
+
+    // grade do mês (semana começa na segunda)
+    const start = mstart(key), y = start.getFullYear(), m = start.getMonth();
+    const days = new Date(y, m + 1, 0).getDate(), lead = (start.getDay() + 6) % 7;
+    const today = day0(Date.now()).getTime();
+    let cells = '<span class="cd-pad"></span>'.repeat(lead);
+    for (let d = 1; d <= days; d++) {
+      const ss = byDay.get(d) || [], t = new Date(y, m, d).getTime();
+      const w = ss.length ? W(ss[0].workoutId) : null;
+      const cls = ['cd', ss.length ? 'on' : '', t === today ? 'today' : '', t > today ? 'future' : ''].join(' ');
+      cells += `<span class="${cls}" ${w ? `style="${vars(w.theme)}"` : ''}>${d}${ss.length ? `<i>${esc(ss.map(s => W(s.workoutId)?.tag || '•').join(''))}</i>` : ''}</span>`;
+    }
+
+    const tags = window.WORKOUTS.map(w => ({ w, n: inMonth.filter(s => s.workoutId === w.id).length })).filter(x => x.n);
+
+    // barras: últimos 6 meses
+    const keys = Array.from({ length: 6 }, (_, i) => mshift(key, i - 5));
+    const counts = keys.map(k => sessions.filter(s => mkey(s.date) === k).length);
+    const maxC = Math.max(4, ...counts);
+    const bars = keys.map((k, i) => `<a class="mbar ${k === key ? 'sel' : ''} ${k > nowKey ? 'off' : ''}" href="#/mes/${k}">
+      <b>${counts[i] || ''}</b><span style="height:${Math.max(4, counts[i] / maxC * 100)}%"></span><em>${mshort(k)}</em></a>`).join('');
+
+    // evolução de cada exercício: melhor marca no mês vs mês anterior com registro
+    const ids = [...new Set(sessions.filter(s => mkey(s.date) <= key).flatMap(s => s.entries.filter(e => e.sets.some(x => x.w || x.r)).map(e => e.ex)))];
+    const evo = ids.map(id => {
+      const h = historyFor(id).filter(x => mkey(x.date) <= key);
+      const usesW = h.some(x => best(x.sets) > 0);
+      const val = x => (usesW ? best(x.sets) : totalReps(x.sets));
+      const byM = new Map();
+      for (const x of h) byM.set(mkey(x.date), Math.max(byM.get(mkey(x.date)) ?? 0, val(x)));
+      const months = [...byM.keys()].sort();
+      if (!byM.has(key)) return null;
+      const now = byM.get(key);
+      const prevK = months.filter(k => k < key).at(-1);
+      const thisM = h.filter(x => mkey(x.date) === key);
+      const ref = prevK ? byM.get(prevK) : val(thisM[0]);
+      const diff = now - ref;
+      const unit = usesW ? 'kg' : 'reps';
+      const chip = diff > 0 ? `<span class="delta up">+${kg(diff)} ${unit}</span>` : diff < 0 ? `<span class="delta dn">−${kg(-diff)} ${unit}</span>` : `<span class="delta">=</span>`;
+      const from = prevK ? `vs ${mshort(prevK)}` : thisM.length > 1 ? 'no mês' : '1º registro';
+      const series = months.slice(-6).map(k => byM.get(k));
+      return { name: (window.EXERCISES[id] || { name: id }).name, now, unit, chip, from, series, ref, diff, first: !prevK && thisM.length < 2 };
+    }).filter(Boolean).sort((a, b) => b.diff - a.diff);
+
+    const evoHTML = evo.map(e => `<div class="mevo">
+        <div class="mevo-l"><b>${esc(e.name)}</b><span>${e.first ? e.from : `${kg(e.ref)} → ${kg(e.now)} ${e.unit} · ${e.from}`}</span></div>
+        ${e.first ? '' : e.chip}
+        <div class="mevo-v">${Dots(kg(e.now))}<em>${e.unit}</em></div>
+      </div>`).join('');
+
+    app.innerHTML = `
+      <header class="top">
+        <a class="icon-btn" href="#/" aria-label="Voltar">${ic('back')}</a>
+        <h1>Calendário</h1><span></span>
+      </header>
+      <section class="mcal glass">
+        <div class="blob"></div>
+        <div class="mcal-h">
+          <a class="icon-btn sm ${key <= firstKey ? 'dis' : ''}" href="#/mes/${mshift(key, -1)}" aria-label="Mês anterior">${ic('chevL')}</a>
+          <div><b>${MESES[m]}</b><span>${y}</span></div>
+          <a class="icon-btn sm ${key >= nowKey ? 'dis' : ''}" href="#/mes/${mshift(key, 1)}" aria-label="Próximo mês">${ic('chev')}</a>
+        </div>
+        <div class="cgrid">${['S', 'T', 'Q', 'Q', 'S', 'S', 'D'].map(l => `<span class="cl">${l}</span>`).join('')}${cells}</div>
+      </section>
+      <section class="mstats">
+        <div class="stat"><span class="lbl">Treinos no mês</span><div class="big">${Dots(inMonth.length)}</div></div>
+        <div class="stat"><span class="lbl">Por treino</span><div class="mtags">${tags.map(t => `<span style="${vars(t.w.theme)}"><b>${Dots(t.w.tag)}</b>×${t.n}</span>`).join('') || '<em>nenhum</em>'}</div></div>
+      </section>
+      <h2 class="sec">Por mês</h2>
+      <div class="mbars">${bars}</div>
+      <h2 class="sec">Evolução em ${MESES[m].toLowerCase()}</h2>
+      ${evoHTML ? `<div class="mevo-list">${evoHTML}</div>` : '<p class="empty">Nenhum treino neste mês.</p>'}
+      ${extrasHTML(inMonth)}`;
   }
 
   /* limpa cache e service worker (dados do treino ficam, estão no localStorage) */
@@ -548,11 +627,12 @@
       if (!Array.isArray(list)) throw new Error('formato');
       const ids = new Set(sessions.map(s => s.id));
       let n = 0;
+      migrateIds(list);
       for (const s of list) if (s && s.id && s.entries && !ids.has(s.id)) { sessions.push(s); n++; }
       sessions.sort((a, b) => (a.date < b.date ? -1 : 1));
       saveSessions();
       toast(`${n} ${n === 1 ? 'treino importado' : 'treinos importados'}`);
-      renderProgress();
+      rerender();
     } catch { toast('Arquivo inválido'); }
   }
 
@@ -621,7 +701,7 @@
       case 'delsess': {
         const s = sessions.find(x => x.id === b.dataset.id);
         if (s && confirm(`Apagar o treino de ${fmtDate(s.date)}?`)) {
-          sessions = sessions.filter(x => x !== s); saveSessions(); renderProgress();
+          sessions = sessions.filter(x => x !== s); saveSessions(); rerender();
         }
         break;
       }
@@ -656,7 +736,7 @@
     const w = parts[0] === 'w' && W(parts[1]);
     if (w && parts[2] === 'e') renderExercise(w, +parts[3]);
     else if (w) renderWorkout(w);
-    else if (parts[0] === 'progresso') renderProgress();
+    else if (parts[0] === 'mes' || parts[0] === 'progresso') renderMonth(parts[1]);
     else renderHome();
     window.scrollTo(0, 0);
   }

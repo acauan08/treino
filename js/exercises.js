@@ -12,7 +12,13 @@
   muscles: grupos que acendem — all, chest, abs, core, back, lowback, glute, hipflex,
           quad, ham, calf, delt, arm, lat1, bi1
   dur:   segundos por movimento · cycle: animação contínua (sem ida e volta)
+
+  Mover um exercício de um treino pro outro (ex.: do A pro B) não precisa de nada:
+  o histórico de peso é guardado por id do exercício, não por treino.
+  Só se o id MUDAR, registre aqui  'id-antigo': 'id-novo'  para o histórico ir junto.
 */
+window.EX_ALIASES = {};
+
 window.EXERCISES = {
   'polichinelo': {
     name: 'Polichinelos',

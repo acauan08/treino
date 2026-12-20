@@ -24,13 +24,11 @@ window.WORKOUTS = [
     tag: 'A',
     name: 'Full Body A',
     theme: 'lime',
-    duration: '41–45 min',
     level: 'Intermediário',
     equipment: 'Halteres até 10 kg · Kettlebell até 8 kg',
     blocks: [
       {
         name: 'Aquecimento e mobilidade',
-        duration: '4 min',
         items: [
           { ex: 'polichinelo', time: 120 },
           { ex: 'mobilidade-quadril-toracica', time: 60 },
@@ -39,7 +37,6 @@ window.WORKOUTS = [
       },
       {
         name: 'Treino principal',
-        duration: '30 min',
         rest: 45,
         restLabel: 'Descanso 45–60 s entre séries',
         note: 'Alternar rosca direta e elevação lateral para economizar tempo.',
@@ -56,7 +53,6 @@ window.WORKOUTS = [
       },
       {
         name: 'Abdominal',
-        duration: '7 min',
         rounds: 2,
         rest: 30,
         restLabel: '2 voltas · descanso 30 s entre exercícios',
