@@ -5,7 +5,8 @@
 (() => {
   const D = Math.PI / 180;
   const L = { torso: 34, ua: 20, fa: 19, th: 25, sh: 25, foot: 7, neck: 11 };
-  const BASE = { torso: 180, ua1: 0, fa1: 0, ua2: 0, fa2: 0, th1: 0, sh1: 0, th2: 0, sh2: 0 };
+  // k1/k2/kt: encurtamento (perspectiva) do braço 1/2 e do tronco — 1 = tamanho normal, perto de 0 = apontando pra câmera
+  const BASE = { torso: 180, ua1: 0, fa1: 0, ua2: 0, fa2: 0, th1: 0, sh1: 0, th2: 0, sh2: 0, k1: 1, k2: 1, kt: 1 };
   const CX = 80, GROUND = 142;
   const V = (a, l) => [Math.sin(a * D) * l, Math.cos(a * D) * l];
   const add = (p, v, k = 1) => [p[0] + v[0] * k, p[1] + v[1] * k];
@@ -55,13 +56,13 @@
     const front = ex.view === 'front';
     const hip = ex.root === 'ankle' ? add(add(p.at || ex.at, V(p.sh1, L.sh), -1), V(p.th1, L.th), -1) : (p.hip || ex.at);
     const d = V(p.torso, 1), perp = [-d[1], d[0]];
-    const neck = add(hip, d, L.torso);
+    const neck = add(hip, d, L.torso * p.kt);
     const head = add(neck, d, L.neck);
     const sc = add(neck, d, -3);
     const s1 = front ? add(sc, perp, -11) : sc, s2 = front ? add(sc, perp, 11) : sc;
     const p1 = front ? add(hip, perp, -6) : hip, p2 = front ? add(hip, perp, 6) : hip;
-    let e1 = add(s1, V(p.ua1, L.ua)), h1 = add(e1, V(p.fa1, L.fa));
-    let e2 = add(s2, V(p.ua2, L.ua)), h2 = add(e2, V(p.fa2, L.fa));
+    let e1 = add(s1, V(p.ua1, L.ua * p.k1)), h1 = add(e1, V(p.fa1, L.fa * p.k1));
+    let e2 = add(s2, V(p.ua2, L.ua * p.k2)), h2 = add(e2, V(p.fa2, L.fa * p.k2));
     let k1 = add(p1, V(p.th1, L.th)), a1 = add(k1, V(p.sh1, L.sh));
     let k2 = add(p2, V(p.th2, L.th)), a2 = add(k2, V(p.sh2, L.sh));
     // pontos presos (plant): pé/mão ficam onde estavam na 1ª pose, joelho/cotovelo se ajustam
@@ -204,7 +205,8 @@
         } else if (ex.equip) {
           const hands = ex.equip === 'db2' ? [[s.h1, s.fa1], [s.h2, s.fa2]] : [[s.h1, s.fa1]];
           for (const [h, a] of hands) {
-            if (ex.view === 'front') { const q = V(a + 90, 6); stampSeg('eq', add(h, q, -1), add(h, q), 2.4, 2.4, false); }
+            // de frente, ou pegada neutra (martelo) de lado: halter aparece como barrinha atravessando a mão
+            if (ex.view === 'front' || ex.grip === 'neutral') { const q = V(a + 90, 6); stampSeg('eq', add(h, q, -1), add(h, q), 2.4, 2.4, false); }
             else stampSeg('eq', h, h, 4.2, 4.2, false);
           }
         }

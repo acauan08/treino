@@ -8,6 +8,8 @@
     th/sh: coxa / canela
   view:  'side' (perfil, olhando p/ direita) ou 'front' (de frente)
   plant: ['feet'] / ['hands'] / ['hand1'] = pés/mãos ficam presos no chão onde estão na 1ª pose
+  grip:  'neutral' = pegada martelo (halter aparece em pé na mão)
+  k1/k2/kt (na pose): encurta braço 1/2 ou tronco p/ dar perspectiva (1 = normal)
   root:  'ankle' = pé fica fixo no chão (at = posição do tornozelo); senão 'at' é o quadril
   equip: 'db2' dois halteres · 'db1' um halter · 'kb' kettlebell
   muscles: grupos que acendem — all, chest, abs, core, back, lowback, glute, hipflex,
@@ -192,14 +194,21 @@ window.EXERCISES = {
   'open-book': {
     name: 'Rotação torácica (Open Book)',
     muscles: ['back', 'chest'],
-    at: [96, 133], dur: 1.8,
-    pose: { torso: -90, th1: 140, sh1: 25, th2: 136, sh2: 24, ua2: 100, fa2: 100 },
+    at: [98, 133], dur: 0.9, cycle: true,
+    pose: { torso: -90, th1: 86, sh1: 96, th2: 90, sh2: 98, foot: 100, ua2: 110, fa2: 110, k2: 0.25 },
     frames: [
-      { ua1: 100, fa1: 100 },
-      { ua1: 262, fa1: 262 },
+      { ua1: 115, fa1: 115, k1: 0.25 },
+      { ua1: 115, fa1: 115, k1: 0.25 },
+      { ua1: 180, fa1: 180, k1: 1 },
+      { ua1: 200, fa1: 200, k1: 0.55 },
+      { ua1: 200, fa1: 200, k1: 0.55 },
+      { ua1: 180, fa1: 180, k1: 1 },
+      { ua1: 115, fa1: 115, k1: 0.25 },
     ],
-    cues: ['Deitado de lado, joelhos dobrados e braços estendidos à frente', 'Abra o braço de cima em arco até o outro lado, girando o peito', 'Olhe para a mão e volte devagar · metade do tempo de cada lado'],
+    cues: ['Deitado de lado, joelhos dobrados e braços estendidos à frente', 'Abra o braço de cima para o lado, passando pelo teto, até o outro lado', 'Gire o peito junto e olhe para a mão · metade do tempo de cada lado'],
   },
+
+
   'agachamento-sumo': {
     name: 'Agachamento sumô',
     muscles: ['quad', 'glute'],
@@ -225,18 +234,19 @@ window.EXERCISES = {
   'crucifixo-inverso': {
     name: 'Crucifixo inverso inclinado',
     muscles: ['back', 'delt'],
-    root: 'ankle', at: [84, 138], equip: 'db2', dur: 1.2,
-    pose: { torso: 102, th1: 20, sh1: -8, th2: 20, sh2: -8 },
+    view: 'front', at: [80, 88], equip: 'db2', dur: 1.2,
+    pose: { kt: 0.55, th1: -5, sh1: -2, th2: 5, sh2: 2 },
     frames: [
-      { ua1: 4, fa1: 8, ua2: 4, fa2: 8 },
-      { ua1: -62, fa1: -56, ua2: -58, fa2: -52 },
+      { ua1: -6, fa1: -10, ua2: 6, fa2: 10 },
+      { ua1: -88, fa1: -96, ua2: 88, fa2: 96 },
     ],
-    cues: ['Tronco inclinado à frente, coluna reta e joelhos levemente dobrados', 'Abra os braços para os lados até a linha dos ombros', 'Cotovelos levemente dobrados, junte as escápulas em cima'],
+    cues: ['Tronco inclinado à frente, coluna reta e joelhos levemente dobrados', 'Abra os braços para os lados até a altura do peito', 'Cotovelos levemente dobrados, junte as escápulas em cima'],
   },
+
   'rosca-martelo': {
     name: 'Rosca martelo',
     muscles: ['arm'],
-    root: 'ankle', at: [80, 138], equip: 'db2', dur: 1,
+    root: 'ankle', at: [80, 138], equip: 'db2', grip: 'neutral', dur: 1,
     frames: [
       { ua1: 2, fa1: 4, ua2: 2, fa2: 4 },
       { ua1: -6, fa1: 150, ua2: -6, fa2: 150 },

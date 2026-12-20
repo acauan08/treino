@@ -7,14 +7,18 @@
   /* ---------- tema ---------- */
   const THEMES = {
     lime: { c1: '#dcf76e', c2: '#86a61a', deep: '#141b05' },
-    mint: { c1: '#a6f7d2', c2: '#139a6c', deep: '#032419' },
-    teal: { c1: '#9ff0f0', c2: '#0f8f95', deep: '#03201f' },
     pink: { c1: '#ff74b4', c2: '#c8156a', deep: '#2a0517' },
     blue: { c1: '#62bdff', c2: '#2442e6', deep: '#070d33' },
     orange: { c1: '#ffc040', c2: '#ff4a12', deep: '#2b0a02' },
     violet: { c1: '#d891ff', c2: '#7c20d8', deep: '#1a0630' },
   };
   const vars = t => { const c = THEMES[t] || THEMES.lime; return `--c1:${c.c1};--c2:${c.c2};--deep:${c.deep}`; };
+  /* posição do brilho na capa do treino (card da home e topo da tela do treino) */
+  const COVERS = {
+    bottom: '--gx:58%;--gy:72%;--hx:62%;--hy:62%',
+    'top-right': '--gx:82%;--gy:24%;--hx:76%;--hy:18%',
+  };
+  const coverVars = w => `${vars(w.theme)};${COVERS[w.cover] || COVERS.bottom}`;
   /* o app é sempre verde; o tema de cada treino só pinta o gradiente da capa */
   const setTheme = () => document.body.setAttribute('style', vars('lime'));
 
@@ -228,7 +232,7 @@
         ${window.WORKOUTS.map(w => {
           const items = flatten(w);
           const last = sessions.filter(s => s.workoutId === w.id).at(-1);
-          return `<a class="wcard glass" href="#/w/${w.id}" style="${vars(w.theme)}">
+          return `<a class="wcard glass" href="#/w/${w.id}" style="${coverVars(w)}">
             <div class="blob"></div>
             <div class="wcard-top"><span class="wtag">${Dots(w.tag)}</span>${w === next ? '<span class="chip">Próximo</span>' : ''}<span class="go">${ic('chev')}</span></div>
             <div class="wcard-bottom">
@@ -270,7 +274,7 @@
         <a class="icon-btn" href="#/" aria-label="Voltar">${ic('back')}</a>
         <h1>${esc(w.name)}</h1><span></span>
       </header>
-      <section class="hero glass" style="${vars(w.theme)}">
+      <section class="hero glass" style="${coverVars(w)}">
         <div class="blob"></div>
         <div class="hero-tag">${Dots(w.tag)}</div>
         <div class="hero-meta">
